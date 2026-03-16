@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>剧情介绍 - 凡人修仙传</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ============ 剧情页专属样式 ============ */
+
+    /* 时间轴 */
+    .timeline-section {
+      position: relative;
+    }
+
+    .timeline {
+      position: relative;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(180deg, transparent, var(--gold) 10%, var(--gold) 90%, transparent);
+      transform: translateX(-50%);
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 1fr 60px 1fr;
+      gap: 0;
+      margin-bottom: 60px;
+      align-items: start;
+    }
+
+    .timeline-item:nth-child(odd) .tl-card { grid-column: 1; grid-row: 1; text-align: right; }
+    .timeline-item:nth-child(odd) .tl-node { grid-column: 2; grid-row: 1; }
+    .timeline-item:nth-child(odd) .tl-empty { grid-column: 3; grid-row: 1; }
+
+    .timeline-item:nth-child(even) .tl-empty { grid-column: 1; grid-row: 1; }
+    .timeline-item:nth-child(even) .tl-node { grid-column: 2; grid-row: 1; }
+    .timeline-item:nth-child(even) .tl-card { grid-column: 3; grid-row: 1; text-align: left; }
+
+    .tl-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 6px;
+    }
+
+    .tl-dot {
+      width: 18px; height: 18px;
+      background: var(--bg-primary);
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+      box-shadow: 0 0 12px rgba(201,168,76,0.6);
+      position: relative;
+      z-index: 2;
+      transition: var(--transition);
+    }
+
+    .tl-dot::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      background: var(--gold);
+      border-radius: 50%;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .timeline-item:hover .tl-dot::after { opacity: 1; }
+    .timeline-item:hover .tl-dot { box-shadow: var(--glow-gold); }
+
+    .tl-stage {
+      font-size: 0.65rem;
+      letter-spacing: 1px;
+      color: var(--gold-dim);
+      margin-top: 6px;
+      writing-mode: vertical-rl;
+    }
+
+    .tl-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tl-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(201,168,76,0.05), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .tl-card:hover {
+      border-color: var(--border-gold-bright);
+      box-shadow: var(--shadow-gold);
+      transform: translateY(-3px);
+    }
+
+    .tl-card:hover::before { opacity: 1; }
+
+    .tl-card .arc-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      background: rgba(201,168,76,0.12);
+      border: 1px solid var(--border-gold);
+      border-radius: 2px;
+      font-size: 0.68rem;
+      letter-spacing: 2px;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .tl-card h3 {
+      font-family: 'Ma Shan Zheng', cursive;
+      font-size: 1.25rem;
+      letter-spacing: 4px;
+      color: var(--gold-light);
+      margin-bottom: 10px;
+    }
+
+    .tl-card p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.9;
+    }
+
+    .tl-card .realm-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding: 5px 12px;
+      background: rgba(8,8,15,0.6);
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      font-size: 0.72rem;
+      color: var(--gold-light);
+      letter-spacing: 1px;
+    }
+
+    .realm-dot {
+      width: 6px; height: 6px;
+      background: var(--gold-bright);
+      border-radius: 50%;
+      box-shadow: var(--glow-gold);
+    }
+
+    /* 境界体系 */
+    .realm-section {
+      background: var(--bg-secondary);
+      position: relative;
+    }
+
+    .realm-section::before,
+    .realm-section::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, var(--gold) 50%, transparent 100%);
+    }
+    .realm-section::before { top: 0; }
+    .realm-section::after { bottom: 0; }
+
+    .realm-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .realm-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      text-align: center;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .realm-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      transform: scaleX(0);
+      transition: transform 0.35s;
+    }
+
+    .realm-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-gold); }
+    .realm-card:hover::after { transform: scaleX(1); }
+
+    .realm-number {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: rgba(201,168,76,0.15);
+      line-height: 1;
+      position: absolute;
+      top: 10px; right: 14px;
+      font-family: 'Ma Shan Zheng', cursive;
+    }
+
+    .realm-name {
+      font-family: 'Ma Shan Zheng', cursive;
+      font-size: 1.3rem;
+      letter-spacing: 4px;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+    }
+
+    .realm-sub {
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .realm-desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+    }
+
+    .realm-stages {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .stage-tag {
+      padding: 3px 8px;
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 2px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+    }
+
+    /* 精彩看点区 */
+    .highlights-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+    }
+
+    .highlight-card {
+      display: flex;
+      gap: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: var(--transition);
+      align-items: flex-start;
+    }
+
+    .highlight-card:hover {
+      border-color: var(--border-gold-bright);
+      box-shadow: var(--shadow-gold);
+      transform: translateY(-3px);
+    }
+
+    .hl-icon {
+      font-size: 2rem;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 8px rgba(240,208,96,0.5));
+    }
+
+    .hl-content h4 {
+      font-family: 'Ma Shan Zheng', cursive;
+      font-size: 1.05rem;
+      letter-spacing: 3px;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+
+    .hl-content p {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+    }
+
+    /* 响应式 */
+    @media (max-width: 768px) {
+      .timeline::before { left: 28px; }
+      .timeline-item {
+        grid-template-columns: 56px 1fr;
+        grid-template-rows: auto;
+      }
+      .timeline-item:nth-child(odd) .tl-card,
+      .timeline-item:nth-child(even) .tl-card {
+        grid-column: 2; text-align: left;
+      }
+      .timeline-item:nth-child(odd) .tl-node,
+      .timeline-item:nth-child(even) .tl-node { grid-column: 1; }
+      .tl-empty { display: none; }
+      .realm-grid { grid-template-columns: repeat(2, 1fr); }
+      .highlights-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .realm-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 加载动画 -->
+<div class="page-loader" id="page-loader">
+  <div class="loader-title">剧情介绍</div>
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+</div>
+
+<!-- 导航栏 -->
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">
+    <div>
+      <div class="logo-text">凡人修仙传</div>
+      <div class="logo-sub">A Record of a Mortal's Journey to Immortality</div>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">首页</a></li>
+    <li><a href="story.html" class="active">剧情介绍</a></li>
+    <li><a href="characters.html">角色介绍</a></li>
+    <li><a href="video.html">精彩视频</a></li>
+    <li><a href="gallery.html">图集展示</a></li>
+  </ul>
+  <div class="nav-toggle"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- 英雄区 -->
+<section class="page-hero">
+  <div class="page-hero-bg" style="background-image: url('5.webp');"></div>
+  <div class="page-hero-overlay"></div>
+  <canvas id="particles-canvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;"></canvas>
+  <div class="page-hero-content">
+    <h1>剧情介绍</h1>
+    <div class="divider-gold"></div>
+    <p>STORY · 修仙路漫漫，一步一脚印</p>
+  </div>
+</section>
+
+<!-- ===== 故事简介 ===== -->
+<section class="section-pad" style="background:var(--bg-secondary);position:relative;">
+  <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);"></div>
+  <div class="container">
+    <div class="section-title reveal">
+      <h2>故事背景</h2>
+      <div class="ornament"><div class="ornament-diamond"></div></div>
+      <p>BACKGROUND STORY</p>
+    </div>
+    <div style="max-width:760px;margin:0 auto;text-align:center;" class="reveal">
+      <p style="font-size:0.95rem;color:var(--text-secondary);line-height:2.2;margin-bottom:20px;">
+        在一个凡人与修仙者并存的世界里，修仙者掌握着常人无法企及的力量，
+        他们追求长生，斩妖伏魔，建立宗门，构建出一套完整的修仙体系。
+      </p>
+      <p style="font-size:0.95rem;color:var(--text-secondary);line-height:2.2;margin-bottom:20px;">
+        贫苦农家少年<strong style="color:var(--gold-light);">韩立</strong>，天资平庸，资质不佳，
+        却凭借一瓶名为"大衍诀"的秘法修炼功法，以及一个神秘的
+        <strong style="color:var(--gold-light);">小瓶</strong>，在险象环生的修仙界一路披荆斩棘。
+        他没有天才的悟性，却有着超乎常人的谨慎与毅力；
+        他没有深厚的背景，却总能在关键时刻化险为夷。
+      </p>
+      <p style="font-size:0.95rem;color:var(--text-secondary);line-height:2.2;">
+        这不是一个天才的传奇，这是一个<strong style="color:var(--gold-light);">凡人的史诗</strong>。
+      </p>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);"></div>
+</section>
+
+<!-- ===== 剧情时间轴 ===== -->
+<section class="timeline-section section-pad">
+  <div class="container">
+    <div class="section-title reveal">
+      <h2>剧情时间轴</h2>
+      <div class="ornament"><div class="ornament-diamond"></div></div>
+      <p>STORY TIMELINE · 修仙路程</p>
+    </div>
+
+    <div class="timeline">
+
+      <div class="timeline-item reveal">
+        <div class="tl-card">
+          <span class="arc-tag">第一章</span>
+          <h3>七玄门入道</h3>
+          <p>少年韩立出身农家，为解家境贫困，只身前往七玄门拜师学艺。
+             凭借机智与运气，进入七玄门修炼。在这里他第一次接触到修仙界，
+             并获得了那个神秘的"小瓶"，从此与修仙之路结下不解之缘。</p>
+          <div class="realm-badge"><span class="realm-dot"></span>炼气期</div>
+        </div>
+        <div class="tl-node">
+          <div class="tl-dot"></div>
+          <div class="tl-stage">入道</div>
+        </div>
+        <div class="tl-empty"></div>
+      </div>
+
+      <div class="timeline-item reveal">
+        <div class="tl-empty"></div>
+        <div class="tl-node">
+          <div class="tl-dot"></div>
+          <div class="tl-stage">出门</div>
+        </div>
+        <div class="tl-card">
+          <span class="arc-tag">第二章</span>
+          <h3>天南散修历练</h3>
+          <p>离开七玄门，韩立开始了独自在天南地区的闯荡岁月。
+             他游历各处，经历了无数险境，结识了各方势力的修士，
+             深刻体会到了修仙界的险恶与无情。每一次险境都磨砺了他的心智，
+             让这个平凡少年变得越来越沉稳睿智。</p>
+          <div class="realm-badge"><span class="realm-dot"></span>炼气巅峰 → 筑基期</div>
+        </div>
+      </div>
+
+      <div class="timeline-item reveal">
+        <div class="tl-card">
+          <span class="arc-tag">第三章</span>
+          <h3>黄枫谷大战</h3>
+          <p>韩立辗转加入黄枫谷，又几经辗转，卷入了天南修仙界各大势力的争斗之中。
+             经历了黄枫谷的血腥战争，韩立首次见识到了金丹期强者的恐怖实力，
+             也在乱战中进一步提升了自身修为，完成了关键突破。</p>
+          <div class="realm-badge"><span class="realm-dot"></span>筑基期</div>
+        </div>
+        <div class="tl-node">
+          <div class="tl-dot"></div>
+          <div class="tl-stage">大战</div>
+        </div>
+        <div class="tl-empty"></div>
+      </div>
+
+      <div class="timeline-item reveal">
+        <div class="tl-empty"></div>
+        <div class="tl-node">
+          <div class="tl-dot"></div>
+          <div class="tl-stage">飞升</div>
+        </div>
+        <div class="tl-card">
+          <span class="arc-tag">第四章</span>
+          <h3>结金丹 入大乾</h3>
+          <p>历尽艰辛，韩立终于凝聚金丹，修为大进，成为真正意义上的金丹期修士。
+             此后他辗转进入大乾王朝势力范围，在这片新的土地上，
+             他遭遇了更多强敌，也获得了更多机缘，一步步向元婴期迈进。</p>
+          <div class="realm-badge"><span class="realm-dot"></span>金丹期</div>
+        </div>
+      </div>
+
+      <div class="timeline-item reveal">
+        <div class="tl-card">
+          <span class="arc-tag">第五章</span>
+          <h3>韩立结元婴</h3>
+          <p>经过数十年的苦心积累与磨砺，韩立终于在无数挫折与等待后，
+             冲破金丹期的枷锁，历经九死一生的惊天雷劫，
+             <strong style="color:var(--gold-light);">成功结成元婴</strong>！
+             这一刻，凡人韩立彻底超凡入圣，真正踏上了通往长生的大道。</p>
+          <div class="realm-badge"><span class="realm-dot"></span>元婴期 ✦ 重大转折</div>
+        </div>
+        <div class="tl-node">
+          <div class="tl-dot" style="border-color:var(--gold-bright);box-shadow:var(--glow-gold);"></div>
+          <div class="tl-stage">结婴</div>
+        </div>
+        <div class="tl-empty"></div>
+      </div>
+
+      <div class="timeline-item reveal">
+        <div class="tl-empty"></div>
+        <div class="tl-node">
+          <div class="tl-dot"></div>
+          <div class="tl-stage">化神</div>
+        </div>
+        <div class="tl-card">
+          <span class="arc-tag">第六章</span>
+          <h3>化神期 问苍天</h3>
+          <p>元婴后期，韩立再度突破，跨越化神天堑，成为化神期高手。
+             以化神之躯，他开始真正涉足修仙界的顶尖争斗，
+             面对各方老怪物与上古遗留的禁制，每一步都是对意志与实力的极限考验。</p>
+          <div class="realm-badge"><span class="realm-dot"></span>化神期</div>
+        </div>
+      </div>
+
+      <div class="timeline-item reveal">
+        <div class="tl-card">
+          <span class="arc-tag">第七章</span>
+          <h3>合体 · 大乘 · 问长生</h3>
+          <p>历经数百年的修炼与磨砺，韩立相继突破合体、大乘两大绝境，
+             修为踏入修仙界顶尖行列。面对惊天渡劫，他以一己之力对抗天道，
+             誓要冲破凡人的宿命，踏上那条通往永恒长生的飞升之路。</p>
+          <div class="realm-badge"><span class="realm-dot"></span>合体期 → 大乘期</div>
+        </div>
+        <div class="tl-node">
+          <div class="tl-dot" style="border-color:var(--gold-bright);box-shadow:var(--glow-gold);"></div>
+          <div class="tl-stage">巅峰</div>
+        </div>
+        <div class="tl-empty"></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== 境界体系 ===== -->
+<section class="realm-section section-pad">
+  <div class="container">
+    <div class="section-title reveal">
+      <h2>修仙境界体系</h2>
+      <div class="ornament"><div class="ornament-diamond"></div></div>
+      <p>CULTIVATION REALM SYSTEM</p>
+    </div>
+    <div class="realm-grid">
+
+      <div class="realm-card reveal animate-delay-1">
+        <div class="realm-number">一</div>
+        <div class="realm-name">炼气期</div>
+        <div class="realm-sub">QI CONDENSATION</div>
+        <p class="realm-desc">修仙起点，凝练灵力于体内，感知天地灵气，开启修仙大门。</p>
+        <div class="realm-stages">
+          <span class="stage-tag">一至三层</span>
+          <span class="stage-tag">四至六层</span>
+          <span class="stage-tag">七至九层</span>
+          <span class="stage-tag">巅峰十二层</span>
+        </div>
+      </div>
+
+      <div class="realm-card reveal animate-delay-2">
+        <div class="realm-number">二</div>
+        <div class="realm-name">筑基期</div>
+        <div class="realm-sub">FOUNDATION ESTABLISHMENT</div>
+        <p class="realm-desc">以筑基丹突破，将灵力凝固成基，寿命大幅延长，御剑飞行成为可能。</p>
+        <div class="realm-stages">
+          <span class="stage-tag">初期</span>
+          <span class="stage-tag">中期</span>
+          <span class="stage-tag">后期</span>
+          <span class="stage-tag">巅峰</span>
+        </div>
+      </div>
+
+      <div class="realm-card reveal animate-delay-3">
+        <div class="realm-number">三</div>
+        <div class="realm-name">金丹期</div>
+        <div class="realm-sub">CORE FORMATION</div>
+        <p class="realm-desc">凝结金丹于丹田，法力质变，可操控灵器神通，威能大增。</p>
+        <div class="realm-stages">
+          <span class="stage-tag">初期</span>
+          <span class="stage-tag">中期</span>
+          <span class="stage-tag">后期</span>
+          <span class="stage-tag">巅峰</span>
+        </div>
+      </div>
+
+      <div class="realm-card reveal animate-delay-1">
+        <div class="realm-number">四</div>
+        <div class="realm-name">元婴期</div>
+        <div class="realm-sub">NASCENT SOUL</div>
+        <p class="realm-desc">金丹破碎，元婴出世，真正踏入长生之列，神通法术质的飞跃。</p>
+        <div class="realm-stages">
+          <span class="stage-tag">初期</span>
+          <span class="stage-tag">中期</span>
+          <span class="stage-tag">后期</span>
+          <span class="stage-tag">巅峰</span>
+        </div>
+      </div>
+
+      <div class="realm-card reveal animate-delay-2">
+        <div class="realm-number">五</div>
+        <div class="realm-name">化神期</div>
+        <div class="realm-sub">DEITY TRANSFORMATION</div>
+        <p class="realm-desc">元婴化神，肉身与灵魂同步升华，可操控天地元力，威压四方。</p>
+        <div class="realm-stages">
+          <span class="stage-tag">初期</span>
+          <span class="stage-tag">中期</span>
+          <span class="stage-tag">后期</span>
+          <span class="stage-tag">巅峰</span>
+        </div>
+      </div>
+
+      <div class="realm-card reveal animate-delay-3">
+        <div class="realm-number">六</div>
+        <div class="realm-name">合体·大乘</div>
+        <div class="realm-sub">BODY INTEGRATION · GRAND ASCENSION</div>
+        <p class="realm-desc">神魂与肉身完美融合，大乘期乃修仙界顶尖境界，渡劫后飞升仙界。</p>
+        <div class="realm-stages">
+          <span class="stage-tag">合体初期</span>
+          <span class="stage-tag">合体后期</span>
+          <span class="stage-tag">大乘期</span>
+          <span class="stage-tag">渡劫飞升</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== 精彩看点 ===== -->
+<section class="section-pad">
+  <div class="container">
+    <div class="section-title reveal">
+      <h2>精彩看点</h2>
+      <div class="ornament"><div class="ornament-diamond"></div></div>
+      <p>HIGHLIGHTS · 为什么值得一看</p>
+    </div>
+    <div class="highlights-grid">
+
+      <div class="highlight-card reveal animate-delay-1">
+        <div class="hl-icon">🧪</div>
+        <div class="hl-content">
+          <h4>神秘小瓶</h4>
+          <p>韩立最大的秘密与最强的依仗，能以惊人速度培育灵药，是他在修仙界立足的根本所在。</p>
+        </div>
+      </div>
+
+      <div class="highlight-card reveal animate-delay-2">
+        <div class="hl-icon">⚡</div>
+        <div class="hl-content">
+          <h4>惊天雷劫</h4>
+          <p>每一次突破大境界都要面临天道雷劫的考验，韩立以凡人之躯硬撼天道，场面震撼人心。</p>
+        </div>
+      </div>
+
+      <div class="highlight-card reveal animate-delay-3">
+        <div class="hl-icon">🗡️</div>
+        <div class="hl-content">
+          <h4>七十二飞剑</h4>
+          <p>韩立的标志性法宝，七十二柄青竹蜂云剑御使飞出，威势滔天，令无数强敌闻风丧胆。</p>
+        </div>
+      </div>
+
+      <div class="highlight-card reveal animate-delay-4">
+        <div class="hl-icon">❤️</div>
+        <div class="hl-content">
+          <h4>情感羁绊</h4>
+          <p>韩立与南宫婉之间跨越数百年的情缘，是整部作品中最令人动容的情感线索之一。</p>
+        </div>
+      </div>
+
+      <div class="highlight-card reveal animate-delay-1">
+        <div class="hl-icon">🌍</div>
+        <div class="hl-content">
+          <h4>宏大世界观</h4>
+          <p>从天南小地到大乾王朝，再到仙界，世界观不断扩展，每一个新区域都带来全新的震撼。</p>
+        </div>
+      </div>
+
+      <div class="highlight-card reveal animate-delay-2">
+        <div class="hl-icon">🔥</div>
+        <div class="hl-content">
+          <h4>热血战斗</h4>
+          <p>国漫顶级战斗场面，流畅的动作设计与磅礴的法术特效，让每一场战斗都激荡人心。</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- 页脚 -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="f-logo">凡人修仙传</div>
+      <p>改编自忘语同名小说<br>国漫修仙经典之作<br>凡人踏修仙，问鼎大乘路</p>
+    </div>
+    <div class="footer-links">
+      <h4>快速导航</h4>
+      <ul>
+        <li><a href="index.html">首页</a></li>
+        <li><a href="story.html">剧情介绍</a></li>
+        <li><a href="characters.html">角色介绍</a></li>
+        <li><a href="video.html">精彩视频</a></li>
+        <li><a href="gallery.html">图集展示</a></li>
+      </ul>
+    </div>
+    <div class="footer-info">
+      <h4>关于本站</h4>
+      <p>本网站为凡人修仙传动漫宣传网站</p>
+      <p>所有图片及视频版权归原作者所有</p>
+      <p>忘语原著 · 玄机科技制作</p>
+    </div>
+  </div>
+  <div class="footer-bottom container">
+    <div class="ornament"><div class="ornament-diamond"></div></div>
+    <p style="margin-top:12px;">© 2024 凡人修仙传 宣传站 · 凡人踏修仙路，问鼎长生之道</p>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>

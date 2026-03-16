@@ -1,0 +1,548 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图集展示 - 凡人修仙传</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ============ 图集页专属样式 ============ */
+
+    /* 筛选工具栏 */
+    .gallery-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 36px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .gallery-filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .gf-btn {
+      padding: 7px 18px;
+      background: transparent;
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: 'Noto Serif SC', serif;
+    }
+
+    .gf-btn:hover,
+    .gf-btn.active {
+      background: rgba(201,168,76,0.12);
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    .gallery-count {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+    }
+
+    .gallery-count span { color: var(--gold); }
+
+    /* 瀑布流布局 */
+    .masonry-grid {
+      columns: 4;
+      column-gap: 16px;
+    }
+
+    .gallery-item {
+      break-inside: avoid;
+      margin-bottom: 16px;
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border-gold);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .gallery-item:hover {
+      border-color: var(--border-gold-bright);
+      box-shadow: var(--shadow-gold), 0 8px 30px rgba(0,0,0,0.5);
+      transform: translateY(-4px);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      display: block;
+      filter: brightness(0.85) saturate(0.9);
+      transition: transform 0.5s ease, filter 0.4s ease;
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.04);
+      filter: brightness(1) saturate(1.1);
+    }
+
+    .gallery-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 50%, rgba(8,8,15,0.85) 100%);
+      opacity: 0;
+      transition: opacity 0.35s;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 16px;
+    }
+
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+    .overlay-title {
+      font-family: 'Ma Shan Zheng', cursive;
+      font-size: 0.95rem;
+      letter-spacing: 3px;
+      color: var(--gold-light);
+      margin-bottom: 4px;
+    }
+
+    .overlay-tag {
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      letter-spacing: 1px;
+    }
+
+    .overlay-zoom {
+      position: absolute;
+      top: 12px; right: 12px;
+      width: 34px; height: 34px;
+      background: rgba(201,168,76,0.8);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      transition: transform 0.3s;
+    }
+
+    .gallery-item:hover .overlay-zoom { transform: scale(1.1); }
+
+    /* 图集分区标题 */
+    .gallery-section-title {
+      grid-column: 1 / -1;
+      padding: 20px 0 8px;
+      font-family: 'Ma Shan Zheng', cursive;
+      font-size: 1.1rem;
+      letter-spacing: 4px;
+      color: var(--gold);
+      border-bottom: 1px solid var(--border-gold);
+      margin-bottom: 4px;
+    }
+
+    /* 灯箱样式 */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s, visibility 0.35s;
+    }
+
+    .lightbox.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .lightbox-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(5,5,10,0.95);
+      backdrop-filter: blur(10px);
+    }
+
+    .lightbox-content {
+      position: relative;
+      z-index: 2;
+      max-width: 90vw;
+      max-height: 90vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-img {
+      max-width: 85vw;
+      max-height: 85vh;
+      object-fit: contain;
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-gold), 0 0 60px rgba(0,0,0,0.8);
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 20px; right: 24px;
+      background: rgba(201,168,76,0.15);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+      z-index: 3;
+    }
+
+    .lightbox-close:hover {
+      background: rgba(201,168,76,0.3);
+      transform: rotate(90deg);
+    }
+
+    .lightbox-prev,
+    .lightbox-next {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(201,168,76,0.15);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      width: 50px; height: 50px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+      z-index: 3;
+    }
+
+    .lightbox-prev { left: 16px; }
+    .lightbox-next { right: 16px; }
+    .lightbox-prev:hover,
+    .lightbox-next:hover {
+      background: rgba(201,168,76,0.35);
+      box-shadow: var(--glow-gold);
+    }
+
+    .lightbox-counter {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.78rem;
+      letter-spacing: 3px;
+      color: var(--text-secondary);
+      z-index: 3;
+    }
+
+    /* 精选大图展示 */
+    .featured-gallery {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      grid-template-rows: 260px 260px;
+      gap: 16px;
+    }
+
+    .fg-item {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border-gold);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .fg-item:first-child {
+      grid-row: 1 / 3;
+    }
+
+    .fg-item img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: brightness(0.8);
+      transition: transform 0.5s, filter 0.4s;
+    }
+
+    .fg-item:hover {
+      border-color: var(--border-gold-bright);
+      box-shadow: var(--shadow-gold);
+    }
+
+    .fg-item:hover img {
+      transform: scale(1.04);
+      filter: brightness(1);
+    }
+
+    .fg-label {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 20px 16px 14px;
+      background: linear-gradient(0deg, rgba(8,8,15,0.9) 0%, transparent 100%);
+      font-family: 'Ma Shan Zheng', cursive;
+      font-size: 1rem;
+      letter-spacing: 3px;
+      color: var(--gold-light);
+    }
+
+    /* 响应式 */
+    @media (max-width: 1100px) {
+      .masonry-grid { columns: 3; }
+    }
+
+    @media (max-width: 768px) {
+      .masonry-grid { columns: 2; }
+      .featured-gallery {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+      }
+      .fg-item:first-child { grid-row: auto; }
+      .fg-item { height: 220px; }
+    }
+
+    @media (max-width: 480px) {
+      .masonry-grid { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-loader" id="page-loader">
+  <div class="loader-title">图集展示</div>
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+</div>
+
+<!-- 导航栏 -->
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">
+    <div>
+      <div class="logo-text">凡人修仙传</div>
+      <div class="logo-sub">A Record of a Mortal's Journey to Immortality</div>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">首页</a></li>
+    <li><a href="story.html">剧情介绍</a></li>
+    <li><a href="characters.html">角色介绍</a></li>
+    <li><a href="video.html">精彩视频</a></li>
+    <li><a href="gallery.html" class="active">图集展示</a></li>
+  </ul>
+  <div class="nav-toggle"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- 英雄区 -->
+<section class="page-hero">
+  <div class="page-hero-bg" style="background-image: url('4.webp');"></div>
+  <div class="page-hero-overlay"></div>
+  <canvas id="particles-canvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;"></canvas>
+  <div class="page-hero-content">
+    <h1>图集展示</h1>
+    <div class="divider-gold"></div>
+    <p>GALLERY · 每一帧都是艺术</p>
+  </div>
+</section>
+
+<!-- ===== 精选大图 ===== -->
+<section class="section-pad" style="background:var(--bg-secondary);position:relative;">
+  <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);"></div>
+  <div class="container">
+    <div class="section-title reveal">
+      <h2>精选图集</h2>
+      <div class="ornament"><div class="ornament-diamond"></div></div>
+      <p>SELECTED · 精心挑选的高清画面</p>
+    </div>
+    <div class="featured-gallery reveal">
+      <div class="fg-item gallery-item">
+        <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/6.jpg" alt="凡人修仙传 - 韩立">
+        <div class="fg-label">韩立 · 修仙之路</div>
+        <div class="gallery-overlay">
+          <div class="overlay-zoom">🔍</div>
+        </div>
+      </div>
+      <div class="fg-item gallery-item">
+        <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/1.webp" alt="凡人修仙传 - 人物">
+        <div class="fg-label">仙侠风格</div>
+        <div class="gallery-overlay">
+          <div class="overlay-zoom">🔍</div>
+        </div>
+      </div>
+      <div class="fg-item gallery-item">
+        <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/2.webp" alt="凡人修仙传 - 场景">
+        <div class="fg-label">修仙世界</div>
+        <div class="gallery-overlay">
+          <div class="overlay-zoom">🔍</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);"></div>
+</section>
+
+<!-- ===== 图集瀑布流 ===== -->
+<section class="section-pad">
+  <div class="container">
+    <div class="section-title reveal">
+      <h2>全部图集</h2>
+      <div class="ornament"><div class="ornament-diamond"></div></div>
+      <p>ALL IMAGES · 点击图片可放大查看</p>
+    </div>
+
+    <!-- 工具栏 -->
+    <div class="gallery-toolbar reveal">
+      <div class="gallery-filters">
+        <button class="gf-btn active" data-filter="all">全部</button>
+        <button class="gf-btn" data-filter="character">人物</button>
+        <button class="gf-btn" data-filter="scene">场景</button>
+        <button class="gf-btn" data-filter="action">战斗</button>
+      </div>
+      <div class="gallery-count">共 <span id="img-count">8</span> 张图片</div>
+    </div>
+
+    <!-- 瀑布流图集 -->
+    <div class="masonry-grid" id="gallery-grid">
+
+      <div class="gallery-item reveal" data-category="character">
+        <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/1.webp" alt="凡人修仙传 - 人物1" loading="lazy">
+        <div class="gallery-overlay">
+          <div class="overlay-zoom">🔍</div>
+          <div class="overlay-title">角色特写</div>
+          <div class="overlay-tag">人物 · Character</div>
+        </div>
+      </div>
+
+      <div class="gallery-item reveal animate-delay-1" data-category="scene">
+        <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/2.webp" alt="凡人修仙传 - 场景2" loading="lazy">
+        <div class="gallery-overlay">
+          <div class="overlay-zoom">🔍</div>
+          <div class="overlay-title">仙界风光</div>
+          <div class="overlay-tag">场景 · Scene</div>
+        </div>
+      </div>
+
+      <div class="gallery-item reveal animate-delay-2" data-category="action">
+        <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/3.webp" alt="凡人修仙传 - 战斗3" loading="lazy">
+        <div class="gallery-overlay">
+          <div class="overlay-zoom">🔍</div>
+          <div class="overlay-title">激斗画面</div>
+          <div class="overlay-tag">战斗 · Action</div>
+        </div>
+      </div>
+
+      <div class="gallery-item reveal animate-delay-3" data-category="character">
+        <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/4.webp" alt="凡人修仙传 - 人物4" loading="lazy">
+        <div class="gallery-overlay">
+          <div class="overlay-zoom">🔍</div>
+          <div class="overlay-title">人物立绘</div>
+          <div class="overlay-tag">人物 · Character</div>
+        </div>
+      </div>
+
+      <div class="gallery-item reveal" data-category="scene">
+        <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/5.webp" alt="凡人修仙传 - 场景5" loading="lazy">
+        <div class="gallery-overlay">
+          <div class="overlay-zoom">🔍</div>
+          <div class="overlay-title">修仙秘境</div>
+          <div class="overlay-tag">场景 · Scene</div>
+        </div>
+      </div>
+
+      <div class="gallery-item reveal animate-delay-1" data-category="character">
+        <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/6.jpg" alt="凡人修仙传 - 韩立" loading="lazy">
+        <div class="gallery-overlay">
+          <div class="overlay-zoom">🔍</div>
+          <div class="overlay-title">韩立 · 主角</div>
+          <div class="overlay-tag">人物 · 主角</div>
+        </div>
+      </div>
+
+      <div class="gallery-item reveal animate-delay-2" data-category="action">
+        <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/8.webp" alt="凡人修仙传 - 战斗8" loading="lazy">
+        <div class="gallery-overlay">
+          <div class="overlay-zoom">🔍</div>
+          <div class="overlay-title">飞剑出鞘</div>
+          <div class="overlay-tag">战斗 · 法宝</div>
+        </div>
+      </div>
+
+      <div class="gallery-item reveal animate-delay-3" data-category="scene">
+        <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/10.webp" alt="凡人修仙传 - 场景10" loading="lazy">
+        <div class="gallery-overlay">
+          <div class="overlay-zoom">🔍</div>
+          <div class="overlay-title">天南胜景</div>
+          <div class="overlay-tag">场景 · 天南</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- 页脚 -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="f-logo">凡人修仙传</div>
+      <p>改编自忘语同名小说<br>国漫修仙经典之作<br>凡人踏修仙，问鼎大乘路</p>
+    </div>
+    <div class="footer-links">
+      <h4>快速导航</h4>
+      <ul>
+        <li><a href="index.html">首页</a></li>
+        <li><a href="story.html">剧情介绍</a></li>
+        <li><a href="characters.html">角色介绍</a></li>
+        <li><a href="video.html">精彩视频</a></li>
+        <li><a href="gallery.html">图集展示</a></li>
+      </ul>
+    </div>
+    <div class="footer-info">
+      <h4>关于本站</h4>
+      <p>本网站为凡人修仙传动漫宣传网站</p>
+      <p>所有图片及视频版权归原作者所有</p>
+      <p>忘语原著 · 玄机科技制作</p>
+    </div>
+  </div>
+  <div class="footer-bottom container">
+    <div class="ornament"><div class="ornament-diamond"></div></div>
+    <p style="margin-top:12px;">© 2024 凡人修仙传 宣传站 · 凡人踏修仙路，问鼎长生之道</p>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+  // 图集筛选
+  const gfBtns = document.querySelectorAll('.gf-btn');
+  const galleryItems = document.querySelectorAll('#gallery-grid .gallery-item');
+  const imgCountEl = document.getElementById('img-count');
+
+  gfBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      gfBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      let count = 0;
+      galleryItems.forEach(item => {
+        const cat = item.dataset.category;
+        const show = filter === 'all' || cat === filter;
+        item.style.transition = 'opacity 0.3s';
+        item.style.opacity = show ? '1' : '0';
+        item.style.display = show ? '' : 'none';
+        if (show) count++;
+      });
+      if (imgCountEl) imgCountEl.textContent = count;
+    });
+  });
+
+  // 灯箱（由 main.js 的 initLightbox 处理）
+</script>
+</body>
+</html>

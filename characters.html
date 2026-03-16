@@ -1,0 +1,558 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>角色介绍 - 凡人修仙传</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ============ 角色页专属样式 ============ */
+
+    /* 筛选标签 */
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+
+    .filter-btn {
+      padding: 8px 22px;
+      background: transparent;
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: 'Noto Serif SC', serif;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: rgba(201,168,76,0.12);
+      border-color: var(--gold);
+      color: var(--gold-light);
+      box-shadow: 0 0 12px rgba(201,168,76,0.2);
+    }
+
+    /* 角色卡片网格 */
+    .chars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    .char-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: var(--transition);
+      position: relative;
+      cursor: pointer;
+    }
+
+    .char-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--border-gold-bright);
+      box-shadow: var(--shadow-gold), var(--shadow-card);
+    }
+
+    .char-img-wrap {
+      position: relative;
+      height: 260px;
+      overflow: hidden;
+    }
+
+    .char-img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      filter: saturate(0.85);
+      transition: transform 0.6s ease, filter 0.4s ease;
+    }
+
+    .char-card:hover .char-img-wrap img {
+      transform: scale(1.06);
+      filter: saturate(1.1);
+    }
+
+    .char-img-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg,
+        transparent 40%,
+        rgba(22,22,40,0.6) 70%,
+        rgba(22,22,40,0.95) 100%
+      );
+    }
+
+    .char-role-badge {
+      position: absolute;
+      top: 14px; right: 14px;
+      padding: 4px 12px;
+      background: rgba(8,8,15,0.75);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      font-size: 0.68rem;
+      letter-spacing: 2px;
+      color: var(--gold);
+      backdrop-filter: blur(6px);
+    }
+
+    .char-realm-badge {
+      position: absolute;
+      bottom: 12px; left: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: rgba(8,8,15,0.8);
+      border: 1px solid rgba(201,168,76,0.3);
+      border-radius: 10px;
+      font-size: 0.65rem;
+      color: var(--gold-light);
+      letter-spacing: 1px;
+    }
+
+    .realm-icon {
+      width: 6px; height: 6px;
+      background: var(--gold-bright);
+      border-radius: 50%;
+      box-shadow: var(--glow-gold);
+    }
+
+    .char-info {
+      padding: 20px;
+    }
+
+    .char-name {
+      font-family: 'Ma Shan Zheng', cursive;
+      font-size: 1.4rem;
+      letter-spacing: 5px;
+      color: var(--gold-light);
+      margin-bottom: 2px;
+    }
+
+    .char-alias {
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .char-desc {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      line-height: 1.85;
+      margin-bottom: 14px;
+    }
+
+    .char-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .char-tag {
+      padding: 3px 10px;
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 2px;
+      font-size: 0.68rem;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+    }
+
+    .char-tag.gold { border-color: rgba(201,168,76,0.5); color: var(--gold); }
+
+    /* 主角特别卡片（韩立） */
+    .char-card.featured {
+      grid-column: 1 / -1;
+    }
+
+    .char-card.featured .char-img-wrap { height: 360px; }
+
+    .featured-inner {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+    }
+
+    .char-card.featured .char-img-wrap {
+      border-radius: 0;
+    }
+
+    .char-card.featured .char-info {
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .char-card.featured .char-name {
+      font-size: 2rem;
+      letter-spacing: 8px;
+    }
+
+    .char-card.featured .char-desc {
+      font-size: 0.88rem;
+      line-height: 2;
+    }
+
+    /* 能力条 */
+    .ability-bars {
+      margin-top: 16px;
+    }
+
+    .ability-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .ability-label {
+      font-size: 0.72rem;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      width: 48px;
+      flex-shrink: 0;
+    }
+
+    .ability-bar {
+      flex: 1;
+      height: 4px;
+      background: rgba(201,168,76,0.1);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .ability-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-dim), var(--gold-bright));
+      border-radius: 2px;
+      width: 0;
+      transition: width 1.2s ease;
+    }
+
+    .char-card.visible .ability-fill,
+    .ability-fill.animate { width: var(--pct); }
+
+    /* 响应式 */
+    @media (max-width: 900px) {
+      .chars-grid { grid-template-columns: repeat(2, 1fr); }
+      .char-card.featured { grid-column: 1 / -1; }
+      .featured-inner { grid-template-columns: 1fr; }
+      .char-card.featured .char-img-wrap { height: 240px; }
+    }
+
+    @media (max-width: 600px) {
+      .chars-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-loader" id="page-loader">
+  <div class="loader-title">角色介绍</div>
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+</div>
+
+<!-- 导航栏 -->
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">
+    <div>
+      <div class="logo-text">凡人修仙传</div>
+      <div class="logo-sub">A Record of a Mortal's Journey to Immortality</div>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">首页</a></li>
+    <li><a href="story.html">剧情介绍</a></li>
+    <li><a href="characters.html" class="active">角色介绍</a></li>
+    <li><a href="video.html">精彩视频</a></li>
+    <li><a href="gallery.html">图集展示</a></li>
+  </ul>
+  <div class="nav-toggle"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- 英雄区 -->
+<section class="page-hero">
+  <div class="page-hero-bg" style="background-image: url('2.webp');"></div>
+  <div class="page-hero-overlay"></div>
+  <canvas id="particles-canvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;"></canvas>
+  <div class="page-hero-content">
+    <h1>角色介绍</h1>
+    <div class="divider-gold"></div>
+    <p>CHARACTERS · 仙凡之路，各有传奇</p>
+  </div>
+</section>
+
+<!-- ===== 角色展示 ===== -->
+<section class="section-pad">
+  <div class="container">
+
+    <!-- 筛选栏 -->
+    <div class="filter-bar reveal">
+      <button class="filter-btn active" data-filter="all">全部角色</button>
+      <button class="filter-btn" data-filter="protagonist">主角</button>
+      <button class="filter-btn" data-filter="ally">盟友 / 伴侣</button>
+      <button class="filter-btn" data-filter="antagonist">反派</button>
+    </div>
+
+    <div class="chars-grid" id="chars-grid">
+
+      <!-- 韩立 主角 特别展示 -->
+      <div class="char-card featured reveal" data-category="protagonist">
+        <div class="featured-inner">
+          <div class="char-img-wrap">
+            <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/6.jpg" alt="韩立">
+            <div class="char-img-overlay"></div>
+            <div class="char-role-badge">主角</div>
+            <div class="char-realm-badge">
+              <div class="realm-icon"></div>大乘期
+            </div>
+          </div>
+          <div class="char-info">
+            <div class="char-name">韩 立</div>
+            <div class="char-alias">Han Li · 平凡少年 · 修仙至尊</div>
+            <p class="char-desc">
+              出身贫寒，天资平平，却凭借超凡的谨慎与智慧踏上修仙之路。
+              手握神秘小瓶，以伪灵根之身一路逆天改命。
+              历经炼气、筑基、金丹、元婴、化神、合体，最终问鼎<strong style="color:var(--gold-light);">大乘</strong>，
+              成为修仙界真正的顶尖存在。
+              他不是天才，却比任何天才都走得更远。
+            </p>
+            <div class="char-tags">
+              <span class="char-tag gold">主角</span>
+              <span class="char-tag">谨慎睿智</span>
+              <span class="char-tag">神秘小瓶</span>
+              <span class="char-tag">七十二飞剑</span>
+              <span class="char-tag">大衍诀</span>
+              <span class="char-tag">大乘期</span>
+            </div>
+            <div class="ability-bars">
+              <div class="ability-item">
+                <span class="ability-label">战斗力</span>
+                <div class="ability-bar"><div class="ability-fill" style="--pct:97%;"></div></div>
+                <span style="font-size:0.7rem;color:var(--gold);width:28px;">97</span>
+              </div>
+              <div class="ability-item">
+                <span class="ability-label">智谋</span>
+                <div class="ability-bar"><div class="ability-fill" style="--pct:95%;"></div></div>
+                <span style="font-size:0.7rem;color:var(--gold);width:28px;">95</span>
+              </div>
+              <div class="ability-item">
+                <span class="ability-label">机缘</span>
+                <div class="ability-bar"><div class="ability-fill" style="--pct:88%;"></div></div>
+                <span style="font-size:0.7rem;color:var(--gold);width:28px;">88</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 南宫婉 -->
+      <div class="char-card reveal animate-delay-1" data-category="ally">
+        <div class="char-img-wrap">
+          <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/nanguwan.jfif" alt="南宫婉">
+          <div class="char-img-overlay"></div>
+          <div class="char-role-badge">女主</div>
+          <div class="char-realm-badge"><div class="realm-icon"></div>元婴期</div>
+        </div>
+        <div class="char-info">
+          <div class="char-name">南宫婉</div>
+          <div class="char-alias">Nangong Wan · 冰心宗主</div>
+          <p class="char-desc">冰雪绝姿，天资过人，冰心宗宗主。与韩立相识于天南，两人情缘跨越百年，是韩立在漫漫修仙路上心中最重要的牵挂与羁绊，令人动容。</p>
+          <div class="char-tags">
+            <span class="char-tag gold">女主</span>
+            <span class="char-tag">冰系功法</span>
+            <span class="char-tag">冰心宗主</span>
+            <span class="char-tag">元婴期</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 宋玉 -->
+      <div class="char-card reveal animate-delay-2" data-category="ally">
+        <div class="char-img-wrap">
+          <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/songyu.webp" alt="宋玉">
+          <div class="char-img-overlay"></div>
+          <div class="char-role-badge">伴侣</div>
+          <div class="char-realm-badge"><div class="realm-icon"></div>筑基期</div>
+        </div>
+        <div class="char-info">
+          <div class="char-name">宋 玉</div>
+          <div class="char-alias">Song Yu · 宋家嫡女</div>
+          <p class="char-desc">宋家出身的修仙女子，气质温婉，灵根上佳。与韩立有过一段特殊的缘分，是韩立修仙早中期重要的女性角色，温柔的眼神中藏着无尽的深情。</p>
+          <div class="char-tags">
+            <span class="char-tag gold">伴侣</span>
+            <span class="char-tag">宋家嫡女</span>
+            <span class="char-tag">温婉多情</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 慕沛灵 -->
+      <div class="char-card reveal animate-delay-3" data-category="ally">
+        <div class="char-img-wrap">
+          <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/mupeiling.webp" alt="慕沛灵">
+          <div class="char-img-overlay"></div>
+          <div class="char-role-badge">伴侣</div>
+          <div class="char-realm-badge"><div class="realm-icon"></div>金丹期</div>
+        </div>
+        <div class="char-info">
+          <div class="char-name">慕沛灵</div>
+          <div class="char-alias">Mu Peiling · 黄枫谷弟子</div>
+          <p class="char-desc">黄枫谷中的出色女修，容貌姣好，修为精进，对韩立一往情深。以坚韧的意志在险恶的修仙界不断成长，是韩立身边重要的女性人物之一。</p>
+          <div class="char-tags">
+            <span class="char-tag gold">伴侣</span>
+            <span class="char-tag">黄枫谷</span>
+            <span class="char-tag">金丹修士</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 银月 -->
+      <div class="char-card reveal animate-delay-1" data-category="ally">
+        <div class="char-img-wrap">
+          <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/yinyue.webp" alt="银月">
+          <div class="char-img-overlay"></div>
+          <div class="char-role-badge">盟友</div>
+          <div class="char-realm-badge"><div class="realm-icon"></div>化神期</div>
+        </div>
+        <div class="char-info">
+          <div class="char-name">银 月</div>
+          <div class="char-alias">Silver Moon · 狼族至尊</div>
+          <p class="char-desc">银月狼族的强大传人，化神期顶尖强者，真身为上古银狼。拥有强大的妖力与神通，与韩立因特殊渊源结成难得的盟友，关键时刻多番援手。</p>
+          <div class="char-tags">
+            <span class="char-tag gold">妖族</span>
+            <span class="char-tag">银月狼族</span>
+            <span class="char-tag">化神强者</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 玄骨 -->
+      <div class="char-card reveal animate-delay-2" data-category="antagonist">
+        <div class="char-img-wrap">
+          <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/xuangu.jpg" alt="玄骨">
+          <div class="char-img-overlay"></div>
+          <div class="char-role-badge">神秘强者</div>
+          <div class="char-realm-badge"><div class="realm-icon"></div>境界未知</div>
+        </div>
+        <div class="char-info">
+          <div class="char-name">玄 骨</div>
+          <div class="char-alias">Xuan Gu · 深不可测</div>
+          <p class="char-desc">身着玄骨甲胄，气势凌厉，来历神秘莫测。境界成谜，实力深不可测，举手投足间散发令人窒息的压迫感，是修仙界中极为危险的存在。</p>
+          <div class="char-tags">
+            <span class="char-tag gold">神秘人</span>
+            <span class="char-tag">玄骨甲胄</span>
+            <span class="char-tag">境界未知</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 风希 -->
+      <div class="char-card reveal animate-delay-3" data-category="ally">
+        <div class="char-img-wrap">
+          <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/fengxi.webp" alt="风希">
+          <div class="char-img-overlay"></div>
+          <div class="char-role-badge">盟友</div>
+          <div class="char-realm-badge"><div class="realm-icon"></div>元婴期</div>
+        </div>
+        <div class="char-info">
+          <div class="char-name">风 希</div>
+          <div class="char-alias">Feng Xi · 仙界传人</div>
+          <p class="char-desc">身姿飘逸，仙气十足，是修仙界中令人印象深刻的女修之一。有着独特的经历与背景，与韩立相遇后共同面对过修仙路上的重重危机与考验。</p>
+          <div class="char-tags">
+            <span class="char-tag">元婴修士</span>
+            <span class="char-tag">飘逸仙姿</span>
+            <span class="char-tag">特殊渊源</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- 页脚 -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="f-logo">凡人修仙传</div>
+      <p>改编自忘语同名小说<br>国漫修仙经典之作<br>凡人踏修仙，问鼎大乘路</p>
+    </div>
+    <div class="footer-links">
+      <h4>快速导航</h4>
+      <ul>
+        <li><a href="index.html">首页</a></li>
+        <li><a href="story.html">剧情介绍</a></li>
+        <li><a href="characters.html">角色介绍</a></li>
+        <li><a href="video.html">精彩视频</a></li>
+        <li><a href="gallery.html">图集展示</a></li>
+      </ul>
+    </div>
+    <div class="footer-info">
+      <h4>关于本站</h4>
+      <p>本网站为凡人修仙传动漫宣传网站</p>
+      <p>所有图片及视频版权归原作者所有</p>
+      <p>忘语原著 · 玄机科技制作</p>
+    </div>
+  </div>
+  <div class="footer-bottom container">
+    <div class="ornament"><div class="ornament-diamond"></div></div>
+    <p style="margin-top:12px;">© 2024 凡人修仙传 宣传站 · 凡人踏修仙路，问鼎长生之道</p>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+  // 筛选功能
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const charCards = document.querySelectorAll('#chars-grid .char-card');
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      charCards.forEach(card => {
+        const cat = card.dataset.category;
+        const show = filter === 'all' || cat === filter;
+        card.style.transition = 'opacity 0.3s, transform 0.3s';
+        if (show) {
+          card.style.opacity = '1';
+          card.style.transform = '';
+          card.style.display = '';
+        } else {
+          card.style.opacity = '0';
+          card.style.transform = 'scale(0.95)';
+          setTimeout(() => {
+            if (btn.classList.contains('active') && card.dataset.category !== btn.dataset.filter && btn.dataset.filter !== 'all') {
+              card.style.display = 'none';
+            }
+          }, 300);
+        }
+      });
+    });
+  });
+
+  // 能力条动画
+  const abilityObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.querySelectorAll('.ability-fill').forEach(fill => {
+          fill.classList.add('animate');
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+
+  document.querySelectorAll('.char-card.featured').forEach(el => abilityObserver.observe(el));
+</script>
+</body>
+</html>

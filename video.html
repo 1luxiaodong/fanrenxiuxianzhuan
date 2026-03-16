@@ -1,0 +1,690 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>精彩视频 - 凡人修仙传</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ============ 视频页专属样式 ============ */
+
+    /* 主视频播放器区 */
+    .main-player-section {
+      background: var(--bg-secondary);
+      position: relative;
+      padding: 60px 0 50px;
+    }
+
+    .main-player-section::before,
+    .main-player-section::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, var(--gold) 50%, transparent 100%);
+    }
+    .main-player-section::before { top: 0; }
+    .main-player-section::after { bottom: 0; }
+
+    .player-layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 30px;
+      align-items: start;
+    }
+
+    /* 视频播放器 */
+    .video-player-wrap {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border-gold);
+      box-shadow: var(--shadow-gold), var(--shadow-card);
+      background: #000;
+    }
+
+    .video-player-wrap video {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16/9;
+      background: #000;
+    }
+
+    /* 视频信息面板 */
+    .video-meta {
+      margin-top: 0;
+    }
+
+    .video-title {
+      font-family: 'Ma Shan Zheng', cursive;
+      font-size: 1.7rem;
+      letter-spacing: 5px;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+    }
+
+    .video-ep {
+      display: inline-block;
+      padding: 4px 14px;
+      background: rgba(201,168,76,0.12);
+      border: 1px solid var(--border-gold);
+      border-radius: 2px;
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+
+    .video-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 2;
+      margin-bottom: 20px;
+    }
+
+    .video-stats {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .v-stat {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .v-stat .ico { font-size: 1rem; }
+
+    .video-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .v-tag {
+      padding: 4px 12px;
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      letter-spacing: 1px;
+    }
+
+    /* 侧边视频列表 */
+    .video-sidebar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-gold);
+      font-family: 'Ma Shan Zheng', cursive;
+      font-size: 1rem;
+      letter-spacing: 3px;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .playlist-item {
+      display: flex;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(201,168,76,0.08);
+      cursor: pointer;
+      transition: var(--transition);
+      align-items: center;
+    }
+
+    .playlist-item:last-child { border-bottom: none; }
+
+    .playlist-item:hover,
+    .playlist-item.active {
+      background: rgba(201,168,76,0.06);
+    }
+
+    .playlist-thumb {
+      width: 80px; height: 50px;
+      object-fit: cover;
+      border-radius: 4px;
+      flex-shrink: 0;
+      border: 1px solid var(--border-gold);
+      filter: brightness(0.75);
+      transition: filter 0.3s;
+    }
+
+    .playlist-item:hover .playlist-thumb { filter: brightness(0.95); }
+
+    .playlist-item.active .playlist-thumb {
+      border-color: var(--gold);
+      filter: brightness(1);
+    }
+
+    .playlist-info { flex: 1; min-width: 0; }
+
+    .playlist-name {
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .playlist-item.active .playlist-name { color: var(--gold-light); }
+
+    .playlist-ep {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+    }
+
+    .playing-dot {
+      width: 6px; height: 6px;
+      background: var(--gold-bright);
+      border-radius: 50%;
+      box-shadow: var(--glow-gold);
+      flex-shrink: 0;
+      opacity: 0;
+    }
+
+    .playlist-item.active .playing-dot {
+      opacity: 1;
+      animation: blink 1.2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* 精彩片段卡片 */
+    .clips-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .clip-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .clip-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--border-gold-bright);
+      box-shadow: var(--shadow-gold), var(--shadow-card);
+    }
+
+    .clip-thumb {
+      position: relative;
+      height: 160px;
+      overflow: hidden;
+    }
+
+    .clip-thumb img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: brightness(0.65) saturate(0.8);
+      transition: transform 0.5s, filter 0.4s;
+    }
+
+    .clip-card:hover .clip-thumb img {
+      transform: scale(1.06);
+      filter: brightness(0.85) saturate(1);
+    }
+
+    .clip-play-btn {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      width: 50px; height: 50px;
+      background: rgba(201,168,76,0.85);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      transition: transform 0.3s, background 0.3s;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 0 20px rgba(201,168,76,0.5);
+    }
+
+    .clip-card:hover .clip-play-btn {
+      transform: translate(-50%,-50%) scale(1.12);
+      background: rgba(240,208,96,0.95);
+    }
+
+    .clip-duration {
+      position: absolute;
+      bottom: 8px; right: 10px;
+      padding: 2px 8px;
+      background: rgba(8,8,15,0.85);
+      border-radius: 4px;
+      font-size: 0.68rem;
+      color: var(--text-primary);
+      letter-spacing: 1px;
+    }
+
+    .clip-info {
+      padding: 16px;
+    }
+
+    .clip-title {
+      font-family: 'Ma Shan Zheng', cursive;
+      font-size: 1rem;
+      letter-spacing: 3px;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+
+    .clip-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* 幕后制作区 */
+    .production-section {
+      background: var(--bg-secondary);
+      position: relative;
+    }
+
+    .production-section::before,
+    .production-section::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .production-section::before { top: 0; }
+    .production-section::after { bottom: 0; }
+
+    .prod-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .prod-card {
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius);
+      transition: var(--transition);
+    }
+
+    .prod-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-gold);
+      border-color: var(--border-gold-bright);
+    }
+
+    .prod-icon { font-size: 2.2rem; margin-bottom: 12px; }
+    .prod-label {
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .prod-value {
+      font-family: 'Ma Shan Zheng', cursive;
+      font-size: 1.1rem;
+      letter-spacing: 3px;
+      color: var(--gold-light);
+    }
+
+    /* 响应式 */
+    @media (max-width: 1000px) {
+      .player-layout { grid-template-columns: 1fr; }
+      .video-sidebar { max-height: 280px; overflow-y: auto; }
+      .clips-grid { grid-template-columns: repeat(2, 1fr); }
+      .prod-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 580px) {
+      .clips-grid { grid-template-columns: 1fr; }
+      .prod-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-loader" id="page-loader">
+  <div class="loader-title">精彩视频</div>
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+</div>
+
+<!-- 导航栏 -->
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">
+    <div>
+      <div class="logo-text">凡人修仙传</div>
+      <div class="logo-sub">A Record of a Mortal's Journey to Immortality</div>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">首页</a></li>
+    <li><a href="story.html">剧情介绍</a></li>
+    <li><a href="characters.html">角色介绍</a></li>
+    <li><a href="video.html" class="active">精彩视频</a></li>
+    <li><a href="gallery.html">图集展示</a></li>
+  </ul>
+  <div class="nav-toggle"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- 英雄区 -->
+<section class="page-hero">
+  <div class="page-hero-bg" style="background-image: url('3.webp');"></div>
+  <div class="page-hero-overlay"></div>
+  <canvas id="particles-canvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;"></canvas>
+  <div class="page-hero-content">
+    <h1>精彩视频</h1>
+    <div class="divider-gold"></div>
+    <p>VIDEO · 高燃时刻，震撼画面</p>
+  </div>
+</section>
+
+<!-- ===== 主视频播放器 ===== -->
+<section class="main-player-section">
+  <div class="container">
+    <div class="player-layout">
+
+      <!-- 播放器 -->
+      <div>
+        <div class="video-player-wrap reveal">
+          <video id="main-video" controls poster="https://kitty-1.oss-cn-beijing.aliyuncs.com/6.jpg" preload="metadata">
+            <source src="https://kitty-1.oss-cn-beijing.aliyuncs.com/hanli-jiuying.mp4" type="video/mp4">
+            您的浏览器不支持 HTML5 视频播放。
+          </video>
+        </div>
+
+        <div class="video-meta reveal" style="margin-top:20px;">
+          <div class="video-ep">特别篇 · EP</div>
+          <h2 class="video-title" id="now-playing-title">韩立结元婴</h2>
+          <p class="video-desc" id="now-playing-desc">
+            历经数十年苦修与磨砺，韩立终于站在了金丹期的巅峰。
+            面对那震天动地的雷劫，他以无畏之心迎头而上，
+            九重天雷轰然落下，金丹碎裂，元婴破壳而出！
+            这一刻，凡人韩立彻底超凡入圣，踏入了真正的长生之路。
+            国漫史上最震撼的结婴场面之一，令无数观众热血沸腾。
+          </p>
+          <div class="video-stats">
+            <div class="v-stat"><span class="ico">🎬</span><span>凡人修仙传 特别篇</span></div>
+            <div class="v-stat"><span class="ico">⭐</span><span>评分 9.8 / 10</span></div>
+            <div class="v-stat"><span class="ico">👁️</span><span>百万播放</span></div>
+          </div>
+          <div class="video-tags">
+            <span class="v-tag">结元婴</span>
+            <span class="v-tag">雷劫</span>
+            <span class="v-tag">高燃</span>
+            <span class="v-tag">关键剧情</span>
+            <span class="v-tag">韩立</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 侧边播放列表 -->
+      <div class="video-sidebar reveal">
+        <div class="sidebar-header">🎬 精彩片段</div>
+
+        <div class="playlist-item active" data-src="https://kitty-1.oss-cn-beijing.aliyuncs.com/hanli-jiuying.mp4" data-poster="https://kitty-1.oss-cn-beijing.aliyuncs.com/6.jpg"
+             data-title="韩立结元婴" data-ep="特别篇 · EP"
+             data-desc="历经数十年苦修与磨砺，韩立终于站在了金丹期的巅峰。面对那震天动地的雷劫，他以无畏之心迎头而上，结成元婴！">
+          <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/6.jpg" class="playlist-thumb" alt="韩立结婴">
+          <div class="playlist-info">
+            <div class="playlist-name">韩立结元婴</div>
+            <div class="playlist-ep">特别篇 · 高燃</div>
+          </div>
+          <div class="playing-dot"></div>
+        </div>
+
+        <div class="playlist-item" data-src="https://kitty-1.oss-cn-beijing.aliyuncs.com/hanli-jiuying.mp4" data-poster="https://kitty-1.oss-cn-beijing.aliyuncs.com/1.webp"
+             data-title="韩立结元婴（重播）" data-ep="特别篇 · 完整版"
+             data-desc="完整重温韩立从金丹巅峰到结成元婴的全过程，包含完整的雷劫场面与突破瞬间。">
+          <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/1.webp" class="playlist-thumb" alt="片段预览">
+          <div class="playlist-info">
+            <div class="playlist-name">韩立结婴·完整版</div>
+            <div class="playlist-ep">特别篇 · 完整</div>
+          </div>
+          <div class="playing-dot"></div>
+        </div>
+
+        <div class="playlist-item" data-src="https://kitty-1.oss-cn-beijing.aliyuncs.com/hanli-jiuying.mp4" data-poster="https://kitty-1.oss-cn-beijing.aliyuncs.com/3.webp"
+             data-title="韩立结元婴（雷劫篇）" data-ep="特别篇 · 雷劫"
+             data-desc="重点截取雷劫降临的高燃片段，九重天雷轰然落下，金丹碎裂，元婴破壳！极致震撼。">
+          <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/3.webp" class="playlist-thumb" alt="雷劫片段">
+          <div class="playlist-info">
+            <div class="playlist-name">九重雷劫</div>
+            <div class="playlist-ep">特别篇 · 雷劫</div>
+          </div>
+          <div class="playing-dot"></div>
+        </div>
+
+        <div class="playlist-item" data-src="https://kitty-1.oss-cn-beijing.aliyuncs.com/hanli-jiuying.mp4" data-poster="https://kitty-1.oss-cn-beijing.aliyuncs.com/5.webp"
+             data-title="韩立结元婴（收藏版）" data-ep="特别篇 · 收藏"
+             data-desc="珍藏版完整重温，包含结婴前的所有铺垫情节，感受每一个细节的精心设计。">
+          <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/5.webp" class="playlist-thumb" alt="收藏版">
+          <div class="playlist-info">
+            <div class="playlist-name">收藏·完整珍藏</div>
+            <div class="playlist-ep">特别篇 · 收藏版</div>
+          </div>
+          <div class="playing-dot"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 精彩片段推荐 ===== -->
+<section class="section-pad">
+  <div class="container">
+    <div class="section-title reveal">
+      <h2>精彩片段</h2>
+      <div class="ornament"><div class="ornament-diamond"></div></div>
+      <p>HIGHLIGHTS · 不可错过的高燃瞬间</p>
+    </div>
+    <div class="clips-grid">
+
+      <div class="clip-card reveal animate-delay-1">
+        <div class="clip-thumb">
+          <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/1.webp" alt="七玄门入道">
+          <div class="clip-play-btn">▶</div>
+          <span class="clip-duration">精彩片段</span>
+        </div>
+        <div class="clip-info">
+          <div class="clip-title">七玄门入道</div>
+          <p class="clip-desc">少年韩立初入七玄门，平凡起点，伟大旅程的开始，令人热血的起点之战。</p>
+        </div>
+      </div>
+
+      <div class="clip-card reveal animate-delay-2">
+        <div class="clip-thumb">
+          <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/2.webp" alt="筑基突破">
+          <div class="clip-play-btn">▶</div>
+          <span class="clip-duration">精彩片段</span>
+        </div>
+        <div class="clip-info">
+          <div class="clip-title">筑基期突破</div>
+          <p class="clip-desc">韩立以伪灵根之身突破筑基，以药力弥补天赋，奠定修仙之基，感人至深。</p>
+        </div>
+      </div>
+
+      <div class="clip-card reveal animate-delay-3">
+        <div class="clip-thumb">
+          <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/3.webp" alt="金丹期">
+          <div class="clip-play-btn">▶</div>
+          <span class="clip-duration">精彩片段</span>
+        </div>
+        <div class="clip-info">
+          <div class="clip-title">结成金丹</div>
+          <p class="clip-desc">苦尽甘来，韩立历经重重险境，终于成功凝结金丹，法力质变，威能大增！</p>
+        </div>
+      </div>
+
+      <div class="clip-card reveal animate-delay-1">
+        <div class="clip-thumb">
+          <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/4.webp" alt="七十二飞剑">
+          <div class="clip-play-btn">▶</div>
+          <span class="clip-duration">精彩片段</span>
+        </div>
+        <div class="clip-info">
+          <div class="clip-title">七十二飞剑出鞘</div>
+          <p class="clip-desc">七十二柄青竹蜂云剑同时御使，剑光璀璨，威势滔天，令敌人闻风丧胆。</p>
+        </div>
+      </div>
+
+      <div class="clip-card reveal animate-delay-2">
+        <div class="clip-thumb">
+          <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/5.webp" alt="元婴结成">
+          <div class="clip-play-btn">▶</div>
+          <span class="clip-duration">精彩片段</span>
+        </div>
+        <div class="clip-info">
+          <div class="clip-title">韩立结元婴</div>
+          <p class="clip-desc">本站核心视频！天雷滚滚，金丹碎裂，元婴诞生，国漫史诗级画面！</p>
+        </div>
+      </div>
+
+      <div class="clip-card reveal animate-delay-3">
+        <div class="clip-thumb">
+          <img src="https://kitty-1.oss-cn-beijing.aliyuncs.com/8.webp" alt="化神突破">
+          <div class="clip-play-btn">▶</div>
+          <span class="clip-duration">精彩片段</span>
+        </div>
+        <div class="clip-info">
+          <div class="clip-title">化神期突破</div>
+          <p class="clip-desc">元婴老怪一朝化神，韩立迈入修仙界真正的顶尖层次，实力再度质变！</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== 制作信息 ===== -->
+<section class="production-section section-pad">
+  <div class="container">
+    <div class="section-title reveal">
+      <h2>制作出品</h2>
+      <div class="ornament"><div class="ornament-diamond"></div></div>
+      <p>PRODUCTION INFO</p>
+    </div>
+    <div class="prod-grid">
+      <div class="prod-card reveal animate-delay-1">
+        <div class="prod-icon">🎨</div>
+        <div class="prod-label">制作公司</div>
+        <div class="prod-value">玄机科技</div>
+      </div>
+      <div class="prod-card reveal animate-delay-2">
+        <div class="prod-icon">📖</div>
+        <div class="prod-label">原著作者</div>
+        <div class="prod-value">忘 语</div>
+      </div>
+      <div class="prod-card reveal animate-delay-3">
+        <div class="prod-icon">📺</div>
+        <div class="prod-label">播出平台</div>
+        <div class="prod-value">优酷 · B站</div>
+      </div>
+      <div class="prod-card reveal animate-delay-4">
+        <div class="prod-icon">🏆</div>
+        <div class="prod-label">豆瓣评分</div>
+        <div class="prod-value">9.0 分</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 页脚 -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="f-logo">凡人修仙传</div>
+      <p>改编自忘语同名小说<br>国漫修仙经典之作<br>凡人踏修仙，问鼎大乘路</p>
+    </div>
+    <div class="footer-links">
+      <h4>快速导航</h4>
+      <ul>
+        <li><a href="index.html">首页</a></li>
+        <li><a href="story.html">剧情介绍</a></li>
+        <li><a href="characters.html">角色介绍</a></li>
+        <li><a href="video.html">精彩视频</a></li>
+        <li><a href="gallery.html">图集展示</a></li>
+      </ul>
+    </div>
+    <div class="footer-info">
+      <h4>关于本站</h4>
+      <p>本网站为凡人修仙传动漫宣传网站</p>
+      <p>所有图片及视频版权归原作者所有</p>
+      <p>忘语原著 · 玄机科技制作</p>
+    </div>
+  </div>
+  <div class="footer-bottom container">
+    <div class="ornament"><div class="ornament-diamond"></div></div>
+    <p style="margin-top:12px;">© 2024 凡人修仙传 宣传站 · 凡人踏修仙路，问鼎长生之道</p>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+  // 播放列表切换
+  const mainVideo = document.getElementById('main-video');
+  const titleEl = document.getElementById('now-playing-title');
+  const descEl = document.getElementById('now-playing-desc');
+  const epEl = document.querySelector('.video-ep');
+  const items = document.querySelectorAll('.playlist-item');
+
+  items.forEach(item => {
+    item.addEventListener('click', () => {
+      items.forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+
+      const src = item.dataset.src;
+      const poster = item.dataset.poster;
+      const title = item.dataset.title;
+      const ep = item.dataset.ep;
+      const desc = item.dataset.desc;
+
+      // 更新播放器
+      if (mainVideo) {
+        mainVideo.poster = poster;
+        mainVideo.src = src;
+        mainVideo.load();
+        mainVideo.play().catch(() => {});
+      }
+      if (titleEl) titleEl.textContent = title;
+      if (descEl) descEl.textContent = desc;
+      if (epEl) epEl.textContent = ep;
+
+      // 滚动到播放器
+      mainVideo && mainVideo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  });
+
+  // 点击片段卡片也播放主视频
+  document.querySelectorAll('.clip-card').forEach(card => {
+    card.addEventListener('click', () => {
+      if (mainVideo) {
+        mainVideo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => mainVideo.play().catch(() => {}), 600);
+      }
+    });
+  });
+</script>
+</body>
+</html>

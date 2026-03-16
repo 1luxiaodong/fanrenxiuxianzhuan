@@ -1,0 +1,12 @@
+# 本地图片和视频（已上传OSS，无需入库）
+*.webp
+*.jpg
+*.jfif
+*.mp4
+*.png
+*.gif
+
+# 杂项
+export_urls.csv
+*.DS_Store
+Thumbs.db
